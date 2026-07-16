@@ -71,6 +71,6 @@ A complete, single-file security incident reporting and tracking system for smal
 
 ### Option 2: Clone Repository
 ```bash
-git clone https://github.com/yourusername/cybersecurity-dashboard.git
+git clone https://github.com/sahiib051/cybersecurity-dashboard.git
 cd cybersecurity-dashboard
 # Open index.html in your browser
