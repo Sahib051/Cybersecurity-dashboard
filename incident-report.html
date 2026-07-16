@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Security Incident - CYBER CELL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            color: #1a5276;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #1a5276;
+            text-decoration: none;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .warning-banner {
+            background: #fff3cd;
+            color: #856404;
+            padding: 15px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .incident-form {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        fieldset {
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        legend {
+            font-weight: bold;
+            color: #1a5276;
+            padding: 0 10px;
+            font-size: 1.1em;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #2c3e50;
+        }
+
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            border-color: #1a5276;
+            outline: none;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all 0.3s;
+            margin: 5px;
+        }
+
+        .btn-primary {
+            background: #1a5276;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #154360;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+        }
+
+        .btn-link {
+            background: transparent;
+            color: #1a5276;
+        }
+
+        .btn-large {
+            padding: 15px 40px;
+            font-size: 1.1em;
+        }
+
+        .form-actions {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .emergency-box {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a5a 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .emergency-box h3 {
+            font-size: 1.3em;
+            margin-bottom: 10px;
+        }
+
+        /* Success/Error Messages */
+        .message {
+            padding: 20px;
+            border-radius: 8px;
+            margin: 20px 0;
+            display: none;
+        }
+
+        .message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+            display: block;
+        }
+
+        .message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+            display: block;
+        }
+
+        .debug-box {
+            background: #ffeb3b;
+            padding: 15px;
+            margin: 10px 0;
+            border: 2px solid #f57f17;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.9em;
+        }
+
+        .debug-box strong {
+            color: #d32f2f;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            header h1 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-link">← Back to Dashboard</a>
+            <h1>🚨 Report a Security Incident</h1>
+            <p class="warning-banner">This form is for security incidents only. For IT support issues, contact helpdesk.</p>
+        </header>
+
+        <!-- Debug Box (remove after testing) -->
+        <div class="debug-box" id="debug-box">
+            <strong>Debug Info:</strong>
+            <div id="debug-text">Loading...</div>
+        </div>
+
+        <!-- Success Message -->
+        <div id="success-message" class="message success">
+            <h2>✅ Incident Reported Successfully!</h2>
+            <p>Your incident ID: <strong id="incident-id-display"></strong></p>
+            <p>The security team has been notified.</p>
+            <div class="form-actions">
+                <a href="incident-tracker.html" class="btn btn-primary">View All Incidents</a>
+                <a href="index.html" class="btn btn-secondary">Return to Dashboard</a>
+                <button onclick="reportAnother()" class="btn btn-secondary">Report Another</button>
+            </div>
+        </div>
+
+        <!-- Error Message -->
+        <div id="error-message" class="message error">
+            <h2>❌ Error Saving Incident</h2>
+            <p id="error-details"></p>
+            <button onclick="hideError()" class="btn btn-secondary">Try Again</button>
+        </div>
+
+        <!-- Incident Form -->
+        <form id="incident-form" class="incident-form">
+            <!-- Section 1: Reporter Information -->
+            <fieldset>
+                <legend>1. Your Information</legend>
+                
+                <div class="form-group">
+                    <label for="reporter-name">Your Full Name *</label>
+                    <input type="text" id="reporter-name" name="reporterName" required 
+                           placeholder="John Smith">
+                </div>
+
+                <div class="form-group">
+                    <label for="reporter-email">Your Email *</label>
+                    <input type="email" id="reporter-email" name="reporterEmail" required 
+                           placeholder="john.smith@company.com">
+                </div>
+
+                <div class="form-group">
+                    <label for="reporter-phone">Your Phone Number</label>
+                    <input type="tel" id="reporter-phone" name="reporterPhone" 
+                           placeholder="(555) 123-4567">
+                </div>
+
+                <div class="form-group">
+                    <label for="department">Department *</label>
+                    <select id="department" name="department" required>
+                        <option value="">Select Department</option>
+                        <option value="executive">Executive</option>
+                        <option value="finance">Finance</option>
+                        <option value="hr">Human Resources</option>
+                        <option value="it">IT</option>
+                        <option value="marketing">Marketing</option>
+                        <option value="operations">Operations</option>
+                        <option value="sales">Sales</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+            </fieldset>
+
+            <!-- Section 2: Incident Details -->
+            <fieldset>
+                <legend>2. Incident Details</legend>
+
+                <div class="form-group">
+                    <label for="incident-date">When did this occur? *</label>
+                    <input type="datetime-local" id="incident-date" name="incidentDate" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="incident-type">Incident Type *</label>
+                    <select id="incident-type" name="incidentType" required>
+                        <option value="">Select Type</option>
+                        <option value="phishing">Phishing/Suspicious Email</option>
+                        <option value="malware">Malware/Virus Infection</option>
+                        <option value="unauthorized-access">Unauthorized Access</option>
+                        <option value="data-breach">Data Breach</option>
+                        <option value="ransomware">Ransomware</option>
+                        <option value="lost-device">Lost/Stolen Device</option>
+                        <option value="password-compromise">Password Compromise</option>
+                        <option value="insider-threat">Insider Threat</option>
+                        <option value="ddos">Denial of Service</option>
+                        <option value="physical-security">Physical Security</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="severity">Severity Level</label>
+                    <select id="severity" name="severity">
+                        <option value="low">Low - Minimal impact</option>
+                        <option value="medium" selected>Medium - Moderate impact</option>
+                        <option value="high">High - Significant impact</option>
+                        <option value="critical">Critical - Business threatening</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="affected-systems">Affected Systems/Assets</label>
+                    <input type="text" id="affected-systems" name="affectedSystems" 
+                           placeholder="e.g., Workstation-001, Server-Finance">
+                </div>
+            </fieldset>
+
+            <!-- Section 3: Description -->
+            <fieldset>
+                <legend>3. Incident Description</legend>
+
+                <div class="form-group">
+                    <label for="description">Describe what happened *</label>
+                    <textarea id="description" name="description" rows="6" required
+                              placeholder="Provide detailed description: What did you see? What were you doing?"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="steps-taken">What have you done so far?</label>
+                    <textarea id="steps-taken" name="stepsTaken" rows="4"
+                              placeholder="e.g., Disconnected from network, Changed password"></textarea>
+                </div>
+            </fieldset>
+
+            <!-- Submit Section -->
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary btn-large" id="submit-btn">
+                    Submit Incident Report
+                </button>
+                <button type="reset" class="btn btn-secondary">Clear Form</button>
+                <a href="index.html" class="btn btn-link">Cancel</a>
+            </div>
+
+            <!-- Emergency Contact -->
+            <div class="emergency-box">
+                <h3>🚨 CRITICAL EMERGENCY?</h3>
+                <p>If this is an active attack or business-critical system is down:</p>
+                <p><strong>Call Security Hotline: [EMERGENCY PHONE]</strong></p>
+                <p>Available 24/7</p>
+            </div>
+        </form>
+    </div>
+
+    <!-- ALL JAVASCRIPT BUILT-IN - NO EXTERNAL FILES NEEDED -->
+    <script>
+        // ============================================
+        // STORAGE MODULE (Built-in)
+        // ============================================
+        
+        const STORAGE_KEY = 'csms_incidents_v1';
+        
+        function log(message) {
+            console.log('[CSMS]', message);
+            const debugText = document.getElementById('debug-text');
+            if (debugText) {
+                debugText.innerHTML += '<br>' + message;
+            }
+        }
+        
+        // Initialize storage
+        function initStorage() {
+            log('Initializing storage...');
+            
+            if (!window.localStorage) {
+                log('ERROR: localStorage not available!');
+                return false;
+            }
+            
+            // Check if storage exists
+            if (!localStorage.getItem(STORAGE_KEY)) {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+                log('Created new storage');
+            }
+            
+            log('Storage ready');
+            return true;
+        }
+        
+        // Generate unique ID
+        function generateId() {
+            const timestamp = Date.now();
+            const random = Math.random().toString(36).substr(2, 9).toUpperCase();
+            return 'INC-' + timestamp + '-' + random;
+        }
+        
+        // Save incident
+        function saveIncident(incidentData) {
+            log('Saving incident...');
+            
+            try {
+                // Get existing incidents
+                let incidents = [];
+                const existing = localStorage.getItem(STORAGE_KEY);
+                
+                if (existing) {
+                    incidents = JSON.parse(existing);
+                }
+                
+                // Create new incident
+                const incident = {
+                    id: generateId(),
+                    ...incidentData,
+                    status: 'open',
+                    createdAt: new Date().toISOString(),
+                    updatedAt: new Date().toISOString(),
+                    history: [{
+                        timestamp: new Date().toISOString(),
+                        action: 'created',
+                        notes: 'Incident reported'
+                    }]
+                };
+                
+                // Add to array
+                incidents.push(incident);
+                
+                // Save back
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+                
+                log('Saved! ID: ' + incident.id);
+                log('Total incidents: ' + incidents.length);
+                
+                return incident.id;
+                
+            } catch (error) {
+                log('ERROR saving: ' + error.message);
+                throw error;
+            }
+        }
+        
+        // Get all incidents
+        function getAllIncidents() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (!data) return [];
+                const incidents = JSON.parse(data);
+                return incidents.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            } catch (error) {
+                log('ERROR getting incidents: ' + error.message);
+                return [];
+            }
+        }
+        
+        // Get incident by ID
+        function getIncidentById(id) {
+            const incidents = getAllIncidents();
+            return incidents.find(inc => inc.id === id);
+        }
+        
+        // ============================================
+        // FORM HANDLING
+        // ============================================
+        
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Page loaded');
+            log('localStorage available: ' + (typeof localStorage !== 'undefined'));
+            
+            // Initialize storage
+            const storageReady = initStorage();
+            log('Storage initialized: ' + storageReady);
+            
+            // Set current date/time
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('incident-date').value = now.toISOString().slice(0, 16);
+            log('Date set to: ' + now.toISOString().slice(0, 16));
+            
+            // Auto-adjust severity
+            document.getElementById('incident-type').addEventListener('change', function() {
+                const severity = document.getElementById('severity');
+                const criticalTypes = ['ransomware', 'data-breach', 'unauthorized-access'];
+                const highTypes = ['malware', 'password-compromise', 'insider-threat'];
+                
+                if (criticalTypes.includes(this.value)) {
+                    severity.value = 'critical';
+                } else if (highTypes.includes(this.value)) {
+                    severity.value = 'high';
+                }
+            });
+            
+            // Handle form submission
+            const form = document.getElementById('incident-form');
+            form.addEventListener('submit', function(e) {
+                e.preventDefault();
+                log('Form submitted');
+                
+                submitIncident();
+            });
+            
+            // Show existing count
+            const existing = getAllIncidents();
+            log('Existing incidents: ' + existing.length);
+        });
+        
+        // Submit incident
+        function submitIncident() {
+            try {
+                // Get form data
+                const form = document.getElementById('incident-form');
+                const formData = new FormData(form);
+                
+                const incidentData = {
+                    reporterName: formData.get('reporterName'),
+                    reporterEmail: formData.get('reporterEmail'),
+                    reporterPhone: formData.get('reporterPhone') || '',
+                    department: formData.get('department'),
+                    incidentDate: formData.get('incidentDate'),
+                    incidentType: formData.get('incidentType'),
+                    severity: formData.get('severity'),
+                    affectedSystems: formData.get('affectedSystems') || '',
+                    description: formData.get('description'),
+                    stepsTaken: formData.get('stepsTaken') || ''
+                };
+                
+                log('Data collected: ' + incidentData.reporterName);
+                
+                // Save it
+                const incidentId = saveIncident(incidentData);
+                
+                // Show success
+                document.getElementById('incident-id-display').textContent = incidentId;
+                document.getElementById('success-message').classList.add('success');
+                document.getElementById('success-message').style.display = 'block';
+                
+                // Hide form
+                form.style.display = 'none';
+                
+                log('SUCCESS! Incident ID: ' + incidentId);
+                
+            } catch (error) {
+                log('ERROR: ' + error.message);
+                document.getElementById('error-details').textContent = error.message;
+                document.getElementById('error-message').style.display = 'block';
+            }
+        }
+        
+        // Report another incident
+        function reportAnother() {
+            document.getElementById('success-message').style.display = 'none';
+            document.getElementById('incident-form').style.display = 'block';
+            document.getElementById('incident-form').reset();
+            
+            // Reset date
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('incident-date').value = now.toISOString().slice(0, 16);
+        }
+        
+        // Hide error
+        function hideError() {
+            document.getElementById('error-message').style.display = 'none';
+        }
+    </script>
+</body>
+</html>

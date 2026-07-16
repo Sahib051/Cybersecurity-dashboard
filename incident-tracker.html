@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Incident Tracker - CYBER CELL</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2c3e50;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        header h1 {
+            color: #1a5276;
+            margin-bottom: 10px;
+        }
+
+        .back-link {
+            display: inline-block;
+            color: #1a5276;
+            text-decoration: none;
+            margin-bottom: 15px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        .controls {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            font-size: 0.95em;
+            cursor: pointer;
+            text-decoration: none;
+            margin: 5px;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #1a5276;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+            transform: translateY(-1px);
+        }
+
+        .filters {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .filter-group select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 5px;
+        }
+
+        .stats {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-pill {
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-weight: 500;
+            color: white;
+        }
+
+        .stat-pill.open { background: #e74c3c; }
+        .stat-pill.investigating { background: #f39c12; }
+        .stat-pill.critical { background: #9b59b6; }
+        .stat-pill.total { background: #3498db; }
+
+        .table-container {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        th {
+            background: #1a5276;
+            color: white;
+            font-weight: 600;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .severity {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .severity.critical { background: #fee; color: #c00; }
+        .severity.high { background: #fff3cd; color: #856404; }
+        .severity.medium { background: #d1ecf1; color: #0c5460; }
+        .severity.low { background: #d4edda; color: #155724; }
+
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            display: inline-block;
+        }
+
+        .status.open { background: #ffebee; color: #c62828; }
+        .status.investigating { background: #fff3e0; color: #ef6c00; }
+        .status.contained { background: #e3f2fd; color: #1565c0; }
+        .status.resolved { background: #e8f5e9; color: #2e7d32; }
+        .status.closed { background: #eceff1; color: #546e7a; }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #7f8c8d;
+        }
+
+        .no-data a {
+            color: #3498db;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #7f8c8d;
+        }
+
+        .modal-close:hover {
+            color: #2c3e50;
+        }
+
+        .debug-box {
+            background: #fff3cd;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        @media (max-width: 768px) {
+            .filters {
+                flex-direction: column;
+            }
+            
+            .stats {
+                flex-wrap: wrap;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            th, td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="index.html" class="back-link">← Back to Dashboard</a>
+            <h1>📋 Security Incident Tracker</h1>
+        </header>
+
+        <!-- Debug Info -->
+        <div class="debug-box" id="debug-box">
+            <strong>Debug:</strong> <span id="debug-text">Loading...</span>
+        </div>
+
+        <!-- Controls -->
+        <div class="controls">
+            <button onclick="refreshData()" class="btn btn-primary">🔄 Refresh</button>
+            <button onclick="createTestData()" class="btn btn-secondary">Create Test Data</button>
+            <button onclick="clearAllData()" class="btn btn-danger">Clear All</button>
+            <button onclick="exportData()" class="btn btn-secondary">Export CSV</button>
+            <a href="incident-report.html" class="btn btn-primary">+ New Incident</a>
+        </div>
+
+        <!-- Filters -->
+        <div class="controls">
+            <div class="filters">
+                <div class="filter-group">
+                    <label>Status</label>
+                    <select id="filter-status" onchange="applyFilters()">
+                        <option value="all">All</option>
+                        <option value="open">Open</option>
+                        <option value="investigating">Investigating</option>
+                        <option value="contained">Contained</option>
+                        <option value="resolved">Resolved</option>
+                        <option value="closed">Closed</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Severity</label>
+                    <select id="filter-severity" onchange="applyFilters()">
+                        <option value="all">All</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Type</label>
+                    <select id="filter-type" onchange="applyFilters()">
+                        <option value="all">All</option>
+                        <option value="phishing">Phishing</option>
+                        <option value="malware">Malware</option>
+                        <option value="unauthorized-access">Unauthorized Access</option>
+                        <option value="data-breach">Data Breach</option>
+                        <option value="ransomware">Ransomware</option>
+                        <option value="lost-device">Lost Device</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics -->
+        <div class="stats">
+            <div class="stat-pill open">Open: <span id="count-open">0</span></div>
+            <div class="stat-pill investigating">Investigating: <span id="count-investigating">0</span></div>
+            <div class="stat-pill critical">Critical: <span id="count-critical">0</span></div>
+            <div class="stat-pill total">Total: <span id="count-total">0</span></div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-container">
+            <table id="incidents-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Type</th>
+                        <th>Severity</th>
+                        <th>Reporter</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="incidents-tbody">
+                    <!-- Populated by JavaScript -->
+                </tbody>
+            </table>
+            <div id="no-data" class="no-data" style="display: none;">
+                <p>No incidents found.</p>
+                <p><a href="incident-report.html">Report your first incident</a></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="modal">
+        <div class="modal-content">
+            <span class="modal-close" onclick="closeModal()">&times;</span>
+            <h2>Incident Details</h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <!-- ALL JAVASCRIPT BUILT-IN -->
+    <script>
+        const STORAGE_KEY = 'csms_incidents_v1';
+        let currentIncidentId = null;
+
+        function log(msg) {
+            console.log('[Tracker]', msg);
+            document.getElementById('debug-text').textContent += ' | ' + msg;
+        }
+
+        // Storage functions
+        function getAllIncidents() {
+            try {
+                const data = localStorage.getItem(STORAGE_KEY);
+                if (!data) return [];
+                const incidents = JSON.parse(data);
+                return incidents.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            } catch (e) {
+                log('Error: ' + e.message);
+                return [];
+            }
+        }
+
+        function updateIncident(id, updates) {
+            let incidents = getAllIncidents();
+            const index = incidents.findIndex(inc => inc.id === id);
+            if (index !== -1) {
+                incidents[index] = { ...incidents[index], ...updates, updatedAt: new Date().toISOString() };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+                return true;
+            }
+            return false;
+        }
+
+        function deleteIncident(id) {
+            if (!confirm('Delete this incident?')) return;
+            let incidents = getAllIncidents().filter(inc => inc.id !== id);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(incidents));
+            loadData();
+        }
+
+        // Page load
+        document.addEventListener('DOMContentLoaded', function() {
+            log('Page loaded');
+            loadData();
+        });
+
+        function loadData() {
+            const incidents = getAllIncidents();
+            log('Found: ' + incidents.length + ' incidents');
+            
+            updateStats(incidents);
+            renderTable(incidents);
+        }
+
+        function updateStats(incidents) {
+            document.getElementById('count-open').textContent = incidents.filter(i => i.status === 'open').length;
+            document.getElementById('count-investigating').textContent = incidents.filter(i => i.status === 'investigating').length;
+            document.getElementById('count-critical').textContent = incidents.filter(i => i.severity === 'critical' && i.status !== 'closed').length;
+            document.getElementById('count-total').textContent = incidents.length;
+        }
+
+        function renderTable(incidents) {
+            const tbody = document.getElementById('incidents-tbody');
+            const noData = document.getElementById('no-data');
+            
+            if (incidents.length === 0) {
+                tbody.innerHTML = '';
+                noData.style.display = 'block';
+                document.getElementById('incidents-table').style.display = 'none';
+                return;
+            }
+            
+            noData.style.display = 'none';
+            document.getElementById('incidents-table').style.display = 'table';
+            
+            const typeNames = {
+                'phishing': 'Phishing Email',
+                'malware': 'Malware',
+                'unauthorized-access': 'Unauthorized Access',
+                'data-breach': 'Data Breach',
+                'ransomware': 'Ransomware',
+                'lost-device': 'Lost/Stolen Device',
+                'password-compromise': 'Password Compromise',
+                'insider-threat': 'Insider Threat',
+                'other': 'Other'
+            };
+            
+            tbody.innerHTML = incidents.map(inc => `
+                <tr>
+                    <td><strong>${inc.id}</strong></td>
+                    <td>${new Date(inc.createdAt).toLocaleString()}</td>
+                    <td>${typeNames[inc.incidentType] || inc.incidentType}</td>
+                    <td><span class="severity ${inc.severity}">${inc.severity.toUpperCase()}</span></td>
+                    <td>${inc.reporterName || 'Anonymous'}</td>
+                    <td><span class="status ${inc.status}">${inc.status.toUpperCase()}</span></td>
+                    <td>
+                        <button onclick="viewIncident('${inc.id}')" class="btn btn-primary" style="padding: 5px 10px; font-size: 0.85em;">View</button>
+                        <button onclick="deleteIncident('${inc.id}')" class="btn btn-danger" style="padding: 5px 10px; font-size: 0.85em;">Delete</button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function viewIncident(id) {
+            currentIncidentId = id;
+            const inc = getAllIncidents().find(i => i.id === id);
+            if (!inc) return;
+            
+            document.getElementById('modal-body').innerHTML = `
+                <p><strong>ID:</strong> ${inc.id}</p>
+                <p><strong>Status:</strong> <span class="status ${inc.status}">${inc.status}</span></p>
+                <p><strong>Severity:</strong> <span class="severity ${inc.severity}">${inc.severity}</span></p>
+                <p><strong>Reporter:</strong> ${inc.reporterName} (${inc.reporterEmail})</p>
+                <p><strong>Department:</strong> ${inc.department}</p>
+                <p><strong>Type:</strong> ${inc.incidentType}</p>
+                <p><strong>Date:</strong> ${new Date(inc.incidentDate).toLocaleString()}</p>
+                <hr>
+                <p><strong>Description:</strong></p>
+                <p style="background: #f8f9fa; padding: 15px; border-radius: 5px;">${inc.description}</p>
+                ${inc.stepsTaken ? `<p><strong>Steps Taken:</strong> ${inc.stepsTaken}</p>` : ''}
+                <hr>
+                <p><strong>Update Status:</strong></p>
+                <select id="new-status" style="padding: 8px; margin-right: 10px;">
+                    <option value="open">Open</option>
+                    <option value="investigating">Investigating</option>
+                    <option value="contained">Contained</option>
+                    <option value="resolved">Resolved</option>
+                    <option value="closed">Closed</option>
+                </select>
+                <button onclick="updateStatus()" class="btn btn-primary">Update</button>
+            `;
+            
+            document.getElementById('detail-modal').classList.add('active');
+        }
+
+        function updateStatus() {
+            const newStatus = document.getElementById('new-status').value;
+            updateIncident(currentIncidentId, { status: newStatus });
+            closeModal();
+            loadData();
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.remove('active');
+            currentIncidentId = null;
+        }
+
+        function applyFilters() {
+            const status = document.getElementById('filter-status').value;
+            const severity = document.getElementById('filter-severity').value;
+            const type = document.getElementById('filter-type').value;
+            
+            let incidents = getAllIncidents();
+            
+            if (status !== 'all') incidents = incidents.filter(i => i.status === status);
+            if (severity !== 'all') incidents = incidents.filter(i => i.severity === severity);
+            if (type !== 'all') incidents = incidents.filter(i => i.incidentType === type);
+            
+            renderTable(incidents);
+        }
+
+        function refreshData() {
+            log('Refreshing...');
+            loadData();
+        }
+
+        function createTestData() {
+            const testData = [
+                {
+                    reporterName: 'John Doe', reporterEmail: 'john@company.com',
+                    department: 'finance', incidentDate: new Date().toISOString(),
+                    incidentType: 'phishing', severity: 'high',
+                    description: 'Suspicious email requesting login credentials', status: 'open'
+                },
+                {
+                    reporterName: 'Jane Smith', reporterEmail: 'jane@company.com',
+                    department: 'it', incidentDate: new Date(Date.now() - 86400000).toISOString(),
+                    incidentType: 'malware', severity: 'critical',
+                    description: 'Antivirus detected trojan', status: 'investigating'
+                },
+                {
+                    reporterName: 'Bob Johnson', reporterEmail: 'bob@company.com',
+                    department: 'sales', incidentDate: new Date(Date.now() - 172800000).toISOString(),
+                    incidentType: 'lost-device', severity: 'medium',
+                    description: 'Laptop left in taxi', status: 'resolved'
+                }
+            ];
+            
+            const existing = getAllIncidents();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([...existing, ...testData.map((d, i) => ({
+                ...d,
+                id: 'INC-TEST-' + Date.now() + '-' + i,
+                createdAt: new Date(Date.now() - i * 86400000).toISOString(),
+                updatedAt: new Date(Date.now() - i * 86400000).toISOString(),
+                history: [{ timestamp: new Date().toISOString(), action: 'created', notes: 'Test data' }]
+            }))]));
+            
+            log('Test data created');
+            loadData();
+        }
+
+        function clearAllData() {
+            if (!confirm('DELETE ALL INCIDENTS? This cannot be undone!')) return;
+            localStorage.removeItem(STORAGE_KEY);
+            log('All data cleared');
+            loadData();
+        }
+
+        function exportData() {
+            const incidents = getAllIncidents();
+            if (incidents.length === 0) {
+                alert('No data to export');
+                return;
+            }
+            
+            const headers = Object.keys(incidents[0]);
+            const csv = [
+                headers.join(','),
+                ...incidents.map(row => headers.map(h => {
+                    const val = row[h];
+                    const str = String(val || '').replace(/"/g, '""');
+                    return str.includes(',') ? `"${str}"` : str;
+                }).join(','))
+            ].join('\n');
+            
+            const blob = new Blob([csv], { type: 'text/csv' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'incidents-' + new Date().toISOString().split('T')[0] + '.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // Close modal on outside click
+        document.getElementById('detail-modal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+    </script>
+</body>
+</html>
