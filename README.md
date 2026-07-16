@@ -108,24 +108,6 @@ A complete, single-file security incident reporting and tracking system for smal
 
 4. Start using immediately!
 
-### Option 2: Clone Repository
-
-```bash
-
-git clone https://github.com/sahib051/cybersecurity-dashboard.git
-
-cd cybersecurity-dashboard
-
-# Open index.html in your browserOption 3: GitHub Pages (Free Hosting)
-
-Fork this repository
-
-Go to Settings → Pages
-
-Select main branch as source
-
-Your dashboard is live at https://sahib051.github.io/cybersecurity-dashboard/
-
 📖 Usage GuideFor Employees: Reporting an Incident
 
 Open the dashboard in your browser
